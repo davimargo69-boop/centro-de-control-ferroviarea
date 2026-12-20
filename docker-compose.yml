@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    image: centro-control-ferroviario:latest
+    ports:
+      - "8501:8501"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - metrics:/data
+    restart: unless-stopped
+
+volumes:
+  metrics:
