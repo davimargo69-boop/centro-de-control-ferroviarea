@@ -1,0 +1,21 @@
+name: Organizar proyecto
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  organizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descomprimir y ordenar
+        run: |
+          set -e
+          ZIP=$(ls *.zip | head -1)
+          mkdir -p /tmp/z && unzip -q "$ZIP" -d /tmp/z
+          SRC=$(dirname "$(find /tmp/z -name pyproject.toml | head -1)")
+          rm -rf "$SRC/.github"
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          cp -a "$SRC"/. ./
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -m "Organizar estructura del proyecto"
+          git push
